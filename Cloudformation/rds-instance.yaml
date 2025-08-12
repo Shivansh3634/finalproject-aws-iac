@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: MySQL RDS instance with subnet group and security group
+
+Parameters:
+  DBName:
+    Type: String
+    Default: mydatabase
+    Description: The database name
+
+  DBUsername:
+    Type: String
+    Default: admin
+    Description: Master username
+
+  DBPassword:
+    Type: String
+    NoEcho: true
+    Description: Master password
+
+  VpcId:
+    Type: String
+    Description: VPC Id (from VPC stack output)
+
+  SubnetId1:
+    Type: String
+    Description: Public Subnet 1 Id (from VPC stack output)
+
+  SubnetId2:
+    Type: String
+    Description: Public Subnet 2 Id (from VPC stack output)
+
+Resources:
+  RDSSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow MySQL access
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          CidrIp: 0.0.0.0/0
+
+  MyDBSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Subnets for RDS
+      SubnetIds:
+        - !Ref SubnetId1
+        - !Ref SubnetId2
+      Tags:
+        - Key: Name
+          Value: MyDBSubnetGroup
+
+  MyRDSInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: 20
+      Engine: mysql
+      MasterUsername: !Ref DBUsername
+      MasterUserPassword: !Ref DBPassword
+      DBName: !Ref DBName
+      PubliclyAccessible: true
+      VPCSecurityGroups:
+        - !Ref RDSSecurityGroup
+      DBSubnetGroupName: !Ref MyDBSubnetGroup
+      BackupRetentionPeriod: 0
+      MultiAZ: false
+
+Outputs:
+  RDSEndpoint:
+    Description: RDS Endpoint
+    Value: !GetAtt MyRDSInstance.Endpoint.Address

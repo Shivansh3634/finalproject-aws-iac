@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Create 3 Private S3 Buckets with Public Access Block and Versioning
+
+Parameters:
+  BucketName1:
+    Type: String
+    Description: Unique name for first bucket
+  BucketName2:
+    Type: String
+    Description: Unique name for second bucket
+  BucketName3:
+    Type: String
+    Description: Unique name for third bucket
+
+Resources:
+  S3Bucket1:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName1
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+
+  S3Bucket2:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName2
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+
+  S3Bucket3:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName3
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+
+Outputs:
+  Bucket1Name:
+    Value: !Ref S3Bucket1
+    Description: Name of the first S3 bucket
+  Bucket2Name:
+    Value: !Ref S3Bucket2
+    Description: Name of the second S3 bucket
+  Bucket3Name:
+    Value: !Ref S3Bucket3
+    Description: Name of the third S3 bucket
